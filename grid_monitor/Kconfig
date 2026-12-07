@@ -1,18 +1,23 @@
-# Application Kconfig: pull in the STM32 HAL modules that src/sampler.c calls
-# directly. These HAL symbols have no prompt, so they can only be selected,
-# not set in prj.conf.
+# ==============================================================================
+# Application Kconfig: pull in the STM32Cube HAL modules that src/sampler.c
+# calls directly. These HAL symbols have no user prompt in Zephyr, so they
+# cannot be set inside prj.conf and must be `select`ed from a hidden option.
+# ==============================================================================
 
 mainmenu "Grid Monitor"
 
+# Always enabled (`default y`) because Zephyr's generic ADC/DMA drivers do not
+# support STM32 Dual Regular-Simultaneous Mode 2 triggered by TIM2 TRGO.
 config GRID_USES_STM32_HAL
 	bool
 	default y
-	select USE_STM32_HAL_ADC
-	select USE_STM32_HAL_ADC_EX
-	select USE_STM32_HAL_DMA
-	select USE_STM32_HAL_DMA_EX
-	select USE_STM32_HAL_TIM
-	select USE_STM32_HAL_TIM_EX
-	select USE_STM32_HAL_GPIO
+	select USE_STM32_HAL_ADC      # Master/slave ADC1 & ADC2 init/start APIs
+	select USE_STM32_HAL_ADC_EX   # HAL_ADCEx_MultiModeConfigChannel / Start_DMA
+	select USE_STM32_HAL_DMA      # DMA2_Stream0 circular 32-bit configuration
+	select USE_STM32_HAL_DMA_EX   # Extended DMA multi-buffer/IRQ helpers
+	select USE_STM32_HAL_TIM      # TIM2 base timer initialization
+	select USE_STM32_HAL_TIM_EX   # HAL_TIMEx_MasterConfigSynchronization (TRGO)
+	select USE_STM32_HAL_GPIO     # Direct PA0/PA1 analog pin configuration
 
+# Chain standard Zephyr RTOS configuration tree below application options.
 source "Kconfig.zephyr"
